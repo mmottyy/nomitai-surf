@@ -18,10 +18,13 @@ export async function renderReview(ctx, { eventId, timerDone = false }) {
   });
   const note = h('textarea', { maxlength: 500, rows: 3 });
 
+  let saving = false;
   const onSubmit = async (e) => {
     e.preventDefault();
     const result = outcome.getValue();
-    if (!result) return;
+    if (!result || saving) return;
+    saving = true;
+    saveBtn.disabled = true;
     await saveEvent(finishEvent(event, { now: Date.now(), intensityAfter: slider.getValue(), outcome: result, note: note.value }));
     await clearActive();
     ctx.go('S1', { flash: reviewMessage(result) });

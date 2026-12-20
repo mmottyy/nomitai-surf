@@ -22,8 +22,15 @@ export function renderCheckin(ctx, params = {}) {
   });
   const signs = checkChips({ legend: '体のサイン(あれば)', options: BODY_SIGNS });
 
+  const submitBtn = h('button', { type: 'submit', class: 'btn primary block' }, '次へ');
+  let submitting = false;
+
   const onSubmit = async (e) => {
     e.preventDefault();
+    // 二度押しで記録が2件できないよう、最初の await より前に止める
+    if (submitting) return;
+    submitting = true;
+    submitBtn.disabled = true;
     const selected = tags.getValues();
     const other = otherInput.value.trim();
     const tagList = selected.map((t) => (t === OTHER_TAG_LABEL && other ? other : t));
@@ -50,7 +57,7 @@ export function renderCheckin(ctx, params = {}) {
       tags.node,
       otherField,
       signs.node,
-      h('button', { type: 'submit', class: 'btn primary block' }, '次へ'),
+      submitBtn,
       h('button', { type: 'button', class: 'btn block', onclick: () => ctx.go('S1') }, 'ホームへ戻る'),
     ),
   ];

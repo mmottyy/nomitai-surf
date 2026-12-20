@@ -2,7 +2,7 @@
 import { DRINK_PRESETS } from '../constants.js';
 import { h } from './dom.js';
 import { field, radioChips } from './parts.js';
-import { buildDailyLog, isValidDrinkInput, pureAlcoholG, round1, drinkAlcoholG } from '../lib/alcohol.js';
+import { buildDailyLog, parseDrinkInput, pureAlcoholG, round1, drinkAlcoholG } from '../lib/alcohol.js';
 import { isValidLocalDate, toLocalDate } from '../lib/date.js';
 import { getDailyLog, saveDailyLog } from '../lib/store.js';
 
@@ -41,8 +41,8 @@ export async function renderDailyLog(ctx, params = {}) {
     renderDrinks();
   };
   const addFree = () => {
-    const d = { kind: kind.value.trim(), ml: Number(ml.value), abv: Number(abv.value) };
-    if (!isValidDrinkInput(d)) {
+    const d = parseDrinkInput({ kind: kind.value, ml: ml.value, abv: abv.value });
+    if (!d) {
       freeError.textContent = '種類・量(ml)・度数(%)を入れてください。';
       return;
     }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildDailyLog, drinkAlcoholG, isValidDrinkInput, pureAlcoholG } from '../src/lib/alcohol.js';
+import { buildDailyLog, drinkAlcoholG, isValidDrinkInput, parseDrinkInput, pureAlcoholG } from '../src/lib/alcohol.js';
 import { DRINK_PRESETS } from '../src/constants.js';
 
 test('1杯の純アルコール量 = ml × abv / 100 × 0.8', () => {
@@ -39,4 +39,14 @@ test('自由入力のチェック', () => {
   assert.equal(isValidDrinkInput({ kind: 'x', ml: 0, abv: 7 }), false);
   assert.equal(isValidDrinkInput({ kind: 'x', ml: 100, abv: 101 }), false);
   assert.equal(isValidDrinkInput({ kind: 'x', ml: NaN, abv: 5 }), false);
+});
+
+test('自由入力:空欄は 0 として扱わず受け付けない。はっきり入れた 0% は受け付ける', () => {
+  assert.equal(parseDrinkInput({ kind: 'ハイボール', ml: '350', abv: '' }), null);
+  assert.equal(parseDrinkInput({ kind: 'ハイボール', ml: '350', abv: '  ' }), null);
+  assert.equal(parseDrinkInput({ kind: 'ハイボール', ml: '', abv: '7' }), null);
+  assert.equal(parseDrinkInput({ kind: ' ', ml: '350', abv: '7' }), null);
+  assert.deepEqual(parseDrinkInput({ kind: ' ハイボール ', ml: '350', abv: '7' }), { kind: 'ハイボール', ml: 350, abv: 7 });
+  assert.deepEqual(parseDrinkInput({ kind: 'ノンアル', ml: '350', abv: '0' }), { kind: 'ノンアル', ml: 350, abv: 0 });
+  assert.equal(parseDrinkInput({ kind: 'x', ml: '350', abv: 'abc' }), null);
 });

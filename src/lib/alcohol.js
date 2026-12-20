@@ -21,6 +21,19 @@ export function buildDailyLog({ date, drank, drinks = [], note }) {
   return log;
 }
 
+/**
+ * 自由入力の文字列から1杯分を作る。量や度数が空欄なら null(空欄を 0 として扱わない)。
+ * 度数に「0」とはっきり入れた場合は 0% として受け付ける。
+ */
+export function parseDrinkInput({ kind, ml, abv }) {
+  const k = String(kind ?? '').trim();
+  const m = String(ml ?? '').trim();
+  const a = String(abv ?? '').trim();
+  if (k === '' || m === '' || a === '') return null;
+  const d = { kind: k, ml: Number(m), abv: Number(a) };
+  return isValidDrinkInput(d) ? d : null;
+}
+
 export function isValidDrinkInput({ kind, ml, abv }) {
   return String(kind || '').trim() !== '' && Number.isFinite(ml) && ml > 0 && ml <= 10_000 && Number.isFinite(abv) && abv >= 0 && abv <= 100;
 }
