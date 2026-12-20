@@ -1,0 +1,23 @@
+{
+  "name": "nomitai-surf",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "飲みたい衝動の波を15分だけやり過ごすための、セルフケアと記録のPWA",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "npm run build && wrangler dev",
+    "preview": "npm run build && node scripts/serve.mjs",
+    "deploy": "npm run build && wrangler deploy",
+    "test": "TZ=Asia/Tokyo node --test test/*.test.js",
+    "check:wording": "node scripts/check-wording.mjs",
+    "check:network": "node scripts/check-network.mjs",
+    "check": "npm run check:wording && npm run check:network && npm test"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
