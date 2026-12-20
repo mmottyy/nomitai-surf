@@ -1,16 +1,22 @@
-// 波乗りタイマーの残り時間。残り時間は常に startedAt + timerMinutes から計算するので、
+// 波乗りタイマーの残り時間。残り時間は常に timerStartedAt + timerMinutes から計算するので、
 // 画面ロックやタブの切り替え、アプリの開き直しがあってもずれない。
+// (startedAt は「飲みたい」を押した時刻で、タイマーの計算には使わない)
 
+/** タイマーが終わる時刻(ミリ秒)。まだ始まっていなければ null */
 export function timerEndsAt(event) {
-  return Date.parse(event.startedAt) + event.timerMinutes * 60_000;
+  if (!event.timerStartedAt) return null;
+  return Date.parse(event.timerStartedAt) + event.timerMinutes * 60_000;
 }
 
+/** 残りミリ秒。まだ始まっていなければ、設定の長さそのまま */
 export function remainingMs(event, now) {
-  return Math.max(0, timerEndsAt(event) - now);
+  const end = timerEndsAt(event);
+  if (end === null) return event.timerMinutes * 60_000;
+  return Math.max(0, end - now);
 }
 
 export function isTimerOver(event, now) {
-  return remainingMs(event, now) <= 0;
+  return timerEndsAt(event) !== null && remainingMs(event, now) <= 0;
 }
 
 /** 残りミリ秒 → 'm:ss'(秒は切り上げ。残り0.2秒なら 0:01) */

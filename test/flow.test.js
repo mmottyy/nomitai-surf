@@ -48,9 +48,22 @@ test('強さは 0〜10 の整数にそろえる', () => {
   assert.equal('note' in done, false);
 });
 
-test('startTimer は startedAt をタイマー開始時刻にそろえる', () => {
+test('startTimer は timerStartedAt を入れ、startedAt は変えない', () => {
   const ev = { id: 'x', startedAt: '2026-12-20T12:00:00.000Z', timerMinutes: 15 };
-  assert.equal(startTimer(ev, Date.parse('2026-12-20T12:01:30Z')).startedAt, '2026-12-20T12:01:30.000Z');
+  const started = startTimer(ev, Date.parse('2026-12-20T12:01:30Z'));
+  assert.equal(started.startedAt, '2026-12-20T12:00:00.000Z');
+  assert.equal(started.timerStartedAt, '2026-12-20T12:01:30.000Z');
+  // 開き直して2回目に呼ばれても、開始時刻は変わらない
+  assert.equal(startTimer(started, Date.parse('2026-12-20T12:09:00Z')).timerStartedAt, '2026-12-20T12:01:30.000Z');
+});
+
+test('createUrgeEvent:startedAt は「飲みたい」を押した時刻', () => {
+  const ev = createUrgeEvent({
+    id: 'x', urgeAt: Date.parse('2026-12-20T12:00:00Z'), now: Date.parse('2026-12-20T12:00:40Z'),
+    intensityBefore: 6, tags: [], bodySigns: [], settings: { ...DEFAULT_SETTINGS, currentPhase: 'B' },
+  });
+  assert.equal(ev.startedAt, '2026-12-20T12:00:00.000Z');
+  assert.equal(ev.timerStartedAt, undefined);
 });
 
 test('finishEvent / closeEventWithoutReview', () => {

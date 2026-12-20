@@ -37,6 +37,7 @@ function checkEvent(e, i, errors) {
   if (!['A', 'B'].includes(e.phase)) errors.push(`${p}.phase が不正です`);
   if (!Number.isInteger(e.timerMinutes) || e.timerMinutes < 0 || e.timerMinutes > TIMER_MAX_MINUTES) errors.push(`${p}.timerMinutes が不正です`);
   if (typeof e.timerCompleted !== 'boolean') errors.push(`${p}.timerCompleted が不正です`);
+  if (e.timerStartedAt !== undefined && !isIso(e.timerStartedAt)) errors.push(`${p}.timerStartedAt が不正です`);
   if (e.endedAt !== undefined && !isIso(e.endedAt)) errors.push(`${p}.endedAt が不正です`);
   if (e.intensityAfter !== undefined && !isIntensity(e.intensityAfter)) errors.push(`${p}.intensityAfter が不正です`);
   if (e.outcome !== undefined && !OUTCOME_SET.has(e.outcome)) errors.push(`${p}.outcome が不正です`);
@@ -56,7 +57,7 @@ function checkLog(l, i, errors) {
 }
 
 const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => obj[k] !== undefined).map((k) => [k, obj[k]]));
-const EVENT_KEYS = ['id', 'startedAt', 'intensityBefore', 'tags', 'bodySigns', 'phase', 'timerMinutes', 'timerCompleted', 'endedAt', 'intensityAfter', 'outcome', 'note'];
+const EVENT_KEYS = ['id', 'startedAt', 'intensityBefore', 'tags', 'bodySigns', 'phase', 'timerMinutes', 'timerStartedAt', 'timerCompleted', 'endedAt', 'intensityAfter', 'outcome', 'note'];
 const LOG_KEYS = ['date', 'drank', 'drinks', 'pureAlcoholG', 'note'];
 const SETTINGS_KEYS = ['goal', 'reasons', 'timerMinutes', 'currentPhase', 'disclaimerAcceptedAt'];
 
@@ -113,10 +114,10 @@ export function toCsv(header, rows) {
 }
 
 export function urgeEventsCsv(events) {
-  const header = ['id', 'startedAt', 'intensityBefore', 'tags', 'bodySigns', 'phase', 'timerMinutes', 'timerCompleted', 'endedAt', 'intensityAfter', 'outcome', 'note'];
+  const header = ['id', 'startedAt', 'intensityBefore', 'tags', 'bodySigns', 'phase', 'timerMinutes', 'timerStartedAt', 'timerCompleted', 'endedAt', 'intensityAfter', 'outcome', 'note'];
   return toCsv(header, events.map((e) => [
     e.id, e.startedAt, e.intensityBefore, e.tags.join('|'), e.bodySigns.join('|'), e.phase, e.timerMinutes,
-    e.timerCompleted, e.endedAt, e.intensityAfter, e.outcome, e.note,
+    e.timerStartedAt, e.timerCompleted, e.endedAt, e.intensityAfter, e.outcome, e.note,
   ]));
 }
 

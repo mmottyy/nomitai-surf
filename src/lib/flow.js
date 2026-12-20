@@ -15,12 +15,15 @@ export function screenAfterBodySupport(phase) {
   return phase === 'B' ? 'S3' : 'S4';
 }
 
-/** チェックインの内容から UrgeEvent を作る。フェーズAはタイマーを使わないので timerMinutes は 0 */
-export function createUrgeEvent({ id, now, intensityBefore, tags, bodySigns, settings }) {
+/**
+ * チェックインの内容から UrgeEvent を作る。フェーズAはタイマーを使わないので timerMinutes は 0。
+ * startedAt は「飲みたい」を押した時刻(urgeAt)。渡されなければ now。
+ */
+export function createUrgeEvent({ id, now, urgeAt, intensityBefore, tags, bodySigns, settings }) {
   const phase = settings.currentPhase === 'B' ? 'B' : 'A';
   return {
     id,
-    startedAt: new Date(now).toISOString(),
+    startedAt: new Date(urgeAt ?? now).toISOString(),
     intensityBefore: clampIntensity(intensityBefore),
     tags: [...tags],
     bodySigns: [...bodySigns],
@@ -31,11 +34,12 @@ export function createUrgeEvent({ id, now, intensityBefore, tags, bodySigns, set
 }
 
 /**
- * タイマーを始める。S5 を読んでいた時間でタイマーが減らないよう、startedAt をタイマー開始時刻にそろえる。
- * (S2 から直接来た場合は、作成した時刻とほぼ同じになる)
+ * タイマーを始める。開始時刻は timerStartedAt に入れ、startedAt(「飲みたい」を押した時刻)は変えない。
+ * すでに始まっていれば何もしない(開き直したときに残り時間が戻らないように)。
  */
 export function startTimer(event, now) {
-  return { ...event, startedAt: new Date(now).toISOString() };
+  if (event.timerStartedAt) return event;
+  return { ...event, timerStartedAt: new Date(now).toISOString() };
 }
 
 /** 振り返りを保存するときの UrgeEvent */

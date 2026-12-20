@@ -5,7 +5,9 @@ import { checkChips, intensitySlider } from './parts.js';
 import { createUrgeEvent, screenAfterCheckin } from '../lib/flow.js';
 import { saveActive, saveEvent } from '../lib/store.js';
 
-export function renderCheckin(ctx) {
+export function renderCheckin(ctx, params = {}) {
+  // 「飲みたい」を押した時刻。これを startedAt にする
+  const urgeAt = Number.isFinite(params.urgeAt) ? params.urgeAt : Date.now();
   const slider = intensitySlider({ label: 'いまの強さ(0〜10)', value: 5 });
   const otherInput = h('input', { type: 'text', maxlength: 40, placeholder: 'その他(自由入力)', autocomplete: 'off', hidden: true });
   const otherField = h('label', { class: 'field', hidden: true }, h('span', { class: 'sr-only' }, 'その他の状況'), otherInput);
@@ -29,6 +31,7 @@ export function renderCheckin(ctx) {
     const event = createUrgeEvent({
       id: crypto.randomUUID(),
       now: Date.now(),
+      urgeAt,
       intensityBefore: slider.getValue(),
       tags: tagList,
       bodySigns,
@@ -37,7 +40,7 @@ export function renderCheckin(ctx) {
     await saveEvent(event);
     const next = screenAfterCheckin({ bodySigns, phase: event.phase });
     await saveActive({ eventId: event.id, screen: next, step: 0, timerDone: false });
-    ctx.go(next, { eventId: event.id, fromCheckin: true });
+    ctx.go(next, { eventId: event.id });
   };
 
   return [

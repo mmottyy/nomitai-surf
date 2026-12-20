@@ -11,7 +11,7 @@ export async function renderBodySupport(ctx, { eventId }) {
   const proceed = async () => {
     const next = screenAfterBodySupport(event.phase);
     await saveActive({ eventId, screen: next, step: 0, timerDone: false });
-    ctx.go(next, { eventId, startTimer: next === 'S3' });
+    ctx.go(next, { eventId });
   };
   const home = async () => {
     await saveEvent(closeEventWithoutReview(event, Date.now()));

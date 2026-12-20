@@ -15,7 +15,7 @@ export async function renderHome(ctx, params = {}) {
     h('h1', { class: 'sr-only' }, '飲みたいサーフ'),
     params.flash ? h('p', { class: 'notice', role: 'status' }, params.flash) : null,
     h('div', { class: 'home-center' },
-      h('button', { type: 'button', class: 'urge-btn', onclick: () => ctx.go('S2') }, '飲みたい'),
+      h('button', { type: 'button', class: 'urge-btn', onclick: () => ctx.go('S2', { urgeAt: Date.now() }) }, '飲みたい'),
     ),
     h('section', { class: 'card', 'aria-label': '今日と今週' },
       h('dl', { class: 'status-list' },

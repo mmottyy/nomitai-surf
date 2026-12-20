@@ -3,9 +3,13 @@ import assert from 'node:assert/strict';
 import { formatRemaining, isTimerOver, remainingMs, resolveResume, timerEndsAt } from '../src/lib/timer.js';
 
 const start = Date.parse('2026-12-20T12:00:00Z');
-const ev = { id: 'e1', startedAt: new Date(start).toISOString(), timerMinutes: 15, phase: 'B', timerCompleted: false };
+// startedAt(「飲みたい」を押した時刻)はタイマー開始の2分前。残り時間は timerStartedAt から計算する
+const ev = {
+  id: 'e1', startedAt: new Date(start - 2 * 60_000).toISOString(), timerStartedAt: new Date(start).toISOString(),
+  timerMinutes: 15, phase: 'B', timerCompleted: false,
+};
 
-test('残り時間は startedAt + timerMinutes から計算する', () => {
+test('残り時間は timerStartedAt + timerMinutes から計算する(startedAt は使わない)', () => {
   assert.equal(timerEndsAt(ev), start + 15 * 60_000);
   assert.equal(remainingMs(ev, start), 15 * 60_000);
   assert.equal(remainingMs(ev, start + 61_000), 14 * 60_000 - 1000);
@@ -48,4 +52,13 @@ test('開き直したとき:S5・S4 の途中ならその画面から、終わ�
   assert.equal(resolveResume({ eventId: 'e1', screen: 'S3' }, { ...ev, endedAt: '2026-12-20T12:16:00Z' }, start), null);
   assert.equal(resolveResume(null, ev, start), null);
   assert.equal(resolveResume({ eventId: 'e1', screen: 'S3' }, undefined, start), null);
+});
+
+test('タイマーがまだ始まっていなければ、残りは設定の長さそのままで、終わった扱いにしない', () => {
+  const notStarted = { ...ev, timerStartedAt: undefined };
+  assert.equal(timerEndsAt(notStarted), null);
+  assert.equal(remainingMs(notStarted, start + 60 * 60_000), 15 * 60_000);
+  assert.equal(isTimerOver(notStarted, start + 60 * 60_000), false);
+  // S3 の途中で閉じた(timerStartedAt を書く前)→ タイマーから始め直す
+  assert.equal(resolveResume({ eventId: 'e1', screen: 'S3' }, notStarted, start + 60 * 60_000).screen, 'S3');
 });

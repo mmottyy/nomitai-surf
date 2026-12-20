@@ -7,10 +7,11 @@ import { getEvent, saveActive, saveEvent } from '../lib/store.js';
 
 const STEP_COUNT = 4;
 
-export async function renderTimer(ctx, { eventId, step = 0, startTimer: restart = false }) {
+export async function renderTimer(ctx, { eventId, step = 0 }) {
   let event = await getEvent(eventId);
   if (!event) return ctx.go('S1');
-  if (restart) {
+  // 初めてタイマー画面を開いたときに timerStartedAt を入れる(開き直したときは入っているので変わらない)
+  if (!event.timerStartedAt) {
     event = startTimer(event, Date.now());
     await saveEvent(event);
   }
