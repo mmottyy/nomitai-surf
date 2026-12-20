@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>飲みたいサーフ</title>
+  <meta name="description" content="飲みたい気持ちが来たときに、15分だけ波をやり過ごすためのセルフケアと記録の道具。記録はこの端末の中だけに保存します。">
+  <meta name="theme-color" content="#1f6f8b" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1a1f" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/src/app.js"></script>
+</head>
+<body>
+  <main id="app" aria-live="polite">
+    <p class="loading">読み込み中…</p>
+  </main>
+  <footer class="site-footer">
+    <nav id="tabs" class="tabs" aria-label="メニュー"></nav>
+    <button type="button" class="link" id="disclaimer-link">免責事項</button>
+  </footer>
+  <dialog id="disclaimer-dialog" aria-labelledby="disclaimer-title">
+    <h2 id="disclaimer-title">免責事項</h2>
+    <p id="disclaimer-text"></p>
+    <form method="dialog"><button class="btn">閉じる</button></form>
+  </dialog>
+  <noscript>このアプリは JavaScript を使います。</noscript>
+</body>
+</html>

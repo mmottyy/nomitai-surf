@@ -1,0 +1,10 @@
+{
+  // 静的ファイルの配信だけを行う(APIエンドポイントは作らない)
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nomitai-surf",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
