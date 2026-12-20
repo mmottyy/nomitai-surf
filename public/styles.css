@@ -67,6 +67,7 @@ button, input, select, textarea { font: inherit; font-size: 16px; color: inherit
   cursor: pointer;
   text-align: center;
 }
+a.btn { text-decoration: none; color: inherit; }
 .btn.primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); font-weight: 600; }
 .btn.danger { border-color: #c0392b; color: #c0392b; }
 @media (prefers-color-scheme: dark) { .btn.danger { border-color: #ff8a7a; color: #ff8a7a; } }
